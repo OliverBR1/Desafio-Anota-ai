@@ -6,7 +6,13 @@
 ![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?style=for-the-badge&logo=mongodb&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-%23FF9900.svg?style=for-the-badge&logo=amazon-aws&logoColor=white)
 
-Esse projeto é uma construção de API usando **Java, Java Spring, AWS Simple Queue Service, Mongo DB e AWS Simple Storage Service.**
+API de catálogo para restaurantes, construída com **Java, Spring Boot, MongoDB e AWS SNS (Simple Notification Service)**.
+
+Cada criação, alteração ou exclusão de produto ou categoria é gravada no MongoDB e publicada em um tópico do SNS. A outra parte do fluxo fica no repositório [lambda-catalog-generatorr](https://github.com/OliverBR1/lambda-catalog-generatorr): uma função AWS Lambda que recebe essas mensagens por uma fila **SQS** e atualiza o catálogo de cada restaurante, em JSON, no **S3**.
+
+```
+API → SNS → SQS → Lambda → S3
+```
 
 ## Tabela de conteúdos
 
@@ -24,7 +30,7 @@ git clone https://github.com/OliverBR1/Desafio-Anota-ai.git
 
 2. Instalar dependências do Maven
 
-3. Crie uma configuração na sua variavéis de ambiente com as suas credencias da AWS que vão ser utilizada no `application.properties`
+3. Configure as variáveis de ambiente com as suas credenciais da AWS, que são usadas no `application.properties`
 
 ```yaml
 aws.region=us-east-1
@@ -47,7 +53,7 @@ docker compose up -d
 
 2. Crie um Banco de dados no mongo utilizando mongo express: http://localhost:8081.
 
-3. Logue com suas credencias e crie um banco de dados com o nome 'product-catalog'.
+3. Entre com suas credenciais e crie um banco de dados com o nome 'product-catalog'.
 
 ## Uso
 
@@ -87,8 +93,8 @@ DELETE /api/category/{id} - Excluir uma categoria
 **BODY**
 ```json
 {
-  "id": "393948882828",
   "title": "Teste",
   "description": "",
   "ownerId": "4444444"
 }
+```
